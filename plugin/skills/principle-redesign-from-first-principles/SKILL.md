@@ -1,6 +1,6 @@
 ---
 name: principle-redesign-from-first-principles
-description: "Apply when integrating a new requirement into an existing design."
+description: "Apply when integrating a new requirement into an existing design. Use only when a playbook or the user names this skill."
 user-invocable: false
 ---
 

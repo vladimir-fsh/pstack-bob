@@ -1,6 +1,6 @@
 ---
 name: fix-merge-conflicts
-description: Resolve merge conflicts non-interactively, validate build and tests, and finalize conflict resolution
+description: Resolve merge conflicts non-interactively, validate build and tests, and finalize conflict resolution. Use only when a playbook or the user names this skill.
 ---
 
 # Fix merge conflicts

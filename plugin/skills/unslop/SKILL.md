@@ -1,6 +1,6 @@
 ---
 name: unslop
-description: Cut AI tells from any writing.
+description: Cut AI tells from any writing. Use only when a playbook or the user names this skill.
 ---
 
 # Unslop

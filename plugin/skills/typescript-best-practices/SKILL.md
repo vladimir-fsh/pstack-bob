@@ -1,6 +1,6 @@
 ---
 name: typescript-best-practices
-description: TypeScript best practices. Use when reading or editing any .ts or .tsx file.
+description: TypeScript best practices. Use when reading or editing any .ts or .tsx file. Use only when a playbook or the user names this skill.
 paths: ["**/*.ts", "**/*.tsx"]
 ---
 

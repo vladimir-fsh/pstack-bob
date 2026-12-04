@@ -1,6 +1,6 @@
 ---
 name: deslop
-description: Remove AI-generated code slop and clean up code style
+description: Remove AI-generated code slop and clean up code style. Use only when a playbook or the user names this skill.
 ---
 
 # Remove AI code slop

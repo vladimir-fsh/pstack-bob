@@ -228,5 +228,27 @@ class Main(Fixture):
             locks.read_sets(root / "sets", "pstack:")
 
 
+class RealPlugin(unittest.TestCase):
+    """The committed plugin/ keeps the two promises a sync or a hand edit could break."""
+
+    def setUp(self):
+        self.config = locks.load_config()
+        self.skills, self.said = locks.read_plugin(locks.PLUGIN)
+        self.states = {name: locks.lock_state(locks.read_text(path), self.config["descriptionSuffix"]) for name, path in self.skills.items()}
+
+    def test_every_skill_is_either_open_with_the_sentence_or_reserved(self):
+        self.assertEqual([name for name, state in self.states.items() if state is None], [])
+
+    def test_no_open_skill_mentions_a_reserved_one(self):
+        prefix = self.config["playbooks"]["plugin"] + ":"
+        startable = {name for name, state in self.states.items() if state}
+        stranded = {
+            name: sorted(reached)
+            for name in sorted(startable)
+            if (reached := locks.reachable({name}, self.said, prefix) & self.skills.keys() - startable)
+        }
+        self.assertEqual(stranded, {})
+
+
 if __name__ == "__main__":
     unittest.main()

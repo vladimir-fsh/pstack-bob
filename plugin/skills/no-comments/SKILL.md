@@ -1,6 +1,6 @@
 ---
 name: no-comments
-description: "Spawn the comment-sicko subagent, fix accepted findings, and offer encodings for claimed constraints."
+description: "Spawn the comment-sicko subagent, fix accepted findings, and offer encodings for claimed constraints. Use only when a playbook or the user names this skill."
 ---
 
 # No comments

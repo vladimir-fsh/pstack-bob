@@ -1,6 +1,6 @@
 ---
 name: get-pr-comments
-description: Fetch and summarize review comments from the active pull request
+description: Fetch and summarize review comments from the active pull request. Use only when a playbook or the user names this skill.
 ---
 
 # Get PR comments

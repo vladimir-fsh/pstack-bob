@@ -61,11 +61,16 @@ External seats need the other CLI logged in: `codex login` for Claude Code,
 | `upstream.json` | The `cursor/plugins` commit last merged, and the upstream paths left out |
 | `substitutions.json` | Rewrites from Cursor's wording to this plugin's, plus Cursor terms to flag |
 | `scripts/sync.py` | Merges a newer upstream commit into `plugin/` |
+| `locks.json` | Where the flows-bob sets live, and the sentence an open skill's description ends with |
+| `scripts/locks.py` | Opens the skills the sets need and reserves the rest for the user |
 
 A sync translates each upstream file at the old pin and at the new commit, then
 merges the difference into the local file with a three-way merge. An edit made
 here survives unless upstream changed the same lines. Then the file is written
-with Git's conflict markers and listed in the report.
+with Git's conflict markers and listed in the report. The locks below stay out
+of the merge: each upstream version of a skill takes the local lock state
+first. A skill that arrives is reserved for the user unless an open skill
+mentions it.
 
 A daily workflow runs the sync against upstream's `main` and opens a pull
 request with the report. It opens a draft when something needs a person: a
@@ -82,6 +87,34 @@ python3 -m unittest discover -s tests
 ```
 
 Requires Git and Python 3.12 or later.
+
+## Which skills an agent may start
+
+The [flows-bob](https://github.com/vladimir-fsh/flows-bob) sets decide. A skill
+that a set names as `pstack:<skill>` stays open. So does every skill an open one
+mentions, through any number of skills and subagents, because an agent that an
+open skill sends to a reserved one stops and asks the user. The description of
+an open skill ends with "Use only when a playbook or the user names this skill."
+
+Every other skill carries `disable-model-invocation: true`. Claude Code leaves
+such a skill out of the list the agent sees and refuses it to the Skill tool.
+The user starts it as `/pstack:<skill>`. An agent can still read its file.
+
+```bash
+python3 scripts/locks.py               # follow the sets locks.json points to
+python3 scripts/locks.py --sets <dir>  # follow the sets in another folder, once
+```
+
+The script reads the sets from the sibling checkout `../flows-bob` when it
+exists, otherwise from the repository in `locks.json`. flows-bob runs it as this
+plugin's `port` on every build. It exits with 2 and prints the reason when a
+person must act, such as a set that names a skill this plugin does not ship. A
+second run changes nothing.
+
+Two limits. A reserved skill that also says `user-invocable: false`, as the
+`principle-*` skills do, can be started by no one. Codex ignores the flag: it
+hides a skill only when the skill's `agents/openai.yaml` sets
+`policy.allow_implicit_invocation: false`, and no skill here ships that file.
 
 ## License
 

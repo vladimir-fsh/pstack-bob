@@ -1,6 +1,6 @@
 ---
 name: principle-never-block-on-the-human
-description: "Apply when tempted to ask 'should I do X?' on reversible work."
+description: "Apply when tempted to ask 'should I do X?' on reversible work. Use only when a playbook or the user names this skill."
 user-invocable: false
 ---
 
