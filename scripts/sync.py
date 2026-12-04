@@ -4,6 +4,11 @@
 plugin/ is this repository's source. Each upstream file is translated with
 substitutions.json at the old pin and at the new commit, and the difference
 between the two is merged into the local file, so local edits survive.
+
+Which skills an agent may start is scripts/locks.py's decision, and it stays
+out of the merge: both upstream versions of a skill take the local file's lock
+state first. A skill that arrives is reserved for the user unless an open skill
+mentions it.
 """
 
 import argparse
@@ -18,11 +23,12 @@ import sys
 import tarfile
 import tempfile
 
+import locks
+
 ROOT = Path(__file__).resolve().parents[1]
 PIN = ROOT / "upstream.json"
 RULES = ROOT / "substitutions.json"
 PLUGIN = ROOT / "plugin"
-MANIFESTS = (PLUGIN / ".claude-plugin/plugin.json", PLUGIN / ".codex-plugin/plugin.json")
 CONFLICT_MARKER = re.compile(r"^(<{7} ours|>{7} upstream)$", re.MULTILINE)
 
 
@@ -48,12 +54,15 @@ class Report:
     kept: list[str] = field(default_factory=list)
     cursorisms: list[str] = field(default_factory=list)
     stale_rules: list[str] = field(default_factory=list)
+    opened: list[str] = field(default_factory=list)
+    reserved: list[str] = field(default_factory=list)
+    lock_problems: list[str] = field(default_factory=list)
 
     def changed(self):
         return self.added + self.updated + self.merged + self.removed + self.conflicts
 
     def needs_a_person(self):
-        return self.conflicts + self.kept + self.cursorisms + self.stale_rules
+        return self.conflicts + self.kept + self.cursorisms + self.stale_rules + self.lock_problems
 
 
 def git(*args, cwd=None, binary=False):
@@ -133,6 +142,14 @@ def translated(directory, relative_path, rules, used=None):
         return data
 
 
+def in_local_lock_state(local, upstream, suffix):
+    """An upstream skill file with the lock state this plugin gave the skill, so that state never enters the merge."""
+    try:
+        return locks.carry(local.decode("utf-8"), upstream.decode("utf-8"), suffix).encode("utf-8")
+    except UnicodeDecodeError:
+        return upstream
+
+
 def merge_three_way(local, base, theirs):
     """Return the merged bytes and whether Git left conflict markers in them."""
     with tempfile.TemporaryDirectory() as scratch:
@@ -154,7 +171,7 @@ def add_file(source, destination, data):
     shutil.copymode(source, destination)
 
 
-def sync_tree(old_dir, new_dir, local_dir, rules, excluded, label, report, used=None):
+def sync_tree(old_dir, new_dir, local_dir, rules, excluded, label, report, lock_suffix, used=None):
     """Carry the upstream change from old_dir to new_dir into local_dir; return the paths written."""
     written = []
     old_files = upstream_files(old_dir, excluded)
@@ -165,6 +182,8 @@ def sync_tree(old_dir, new_dir, local_dir, rules, excluded, label, report, used=
         local = local_path.read_bytes() if local_path.is_file() else None
         base = translated(old_dir, relative_path, rules) if relative_path in old_files else None
         theirs = translated(new_dir, relative_path, rules, used) if relative_path in new_files else None
+        if local is not None and local_path.name == "SKILL.md":
+            base, theirs = (side and in_local_lock_state(local, side, lock_suffix) for side in (base, theirs))
 
         if base == theirs or local == theirs:
             continue
@@ -216,25 +235,15 @@ def find_cursorisms(local_dir, label, relative_paths, denylist):
     return hits
 
 
-def bump_version():
-    manifests = {path: read_json(path) for path in MANIFESTS}
-    versions = {manifest["version"] for manifest in manifests.values()}
-    if len(versions) != 1:
-        raise SyncError(f"manifest versions differ: {sorted(versions)}")
-    major, minor, patch = map(int, versions.pop().split("."))
-    version = f"{major}.{minor}.{patch + 1}"
-    for path, manifest in manifests.items():
-        manifest["version"] = version
-        write_json(path, manifest)
-    return version
-
-
 def render(report, old, new, version):
     sections = [
         ("Conflicts to resolve by hand", report.conflicts),
         ("Left as they were", report.kept),
         ("Cursor wording that needs a rule or a rewrite", report.cursorisms),
         ("Rules in substitutions.json that match nothing upstream now", report.stale_rules),
+        ("Skills whose lock scripts/locks.py could not set", report.lock_problems),
+        ("Opened, because an open skill mentions them", report.opened),
+        ("Reserved for the user", report.reserved),
         ("Merged with local edits", report.merged),
         ("Updated", report.updated),
         ("Added", report.added),
@@ -253,9 +262,10 @@ def check():
         if path.is_file() and b"\0" not in (data := path.read_bytes()):
             if CONFLICT_MARKER.search(data.decode("utf-8", errors="replace")):
                 problems.append(f"{path.relative_to(ROOT)}: unresolved merge conflict")
-    versions = {read_json(path)["version"] for path in MANIFESTS}
-    if len(versions) != 1:
-        problems.append(f"manifest versions differ: {sorted(versions)}")
+    try:
+        locks.manifest_version()
+    except locks.LocksError as error:
+        problems.append(str(error))
     load_rules(read_json(RULES))
     read_json(PIN)
     if problems:
@@ -275,6 +285,7 @@ def main():
 
     pin = read_json(PIN)
     rules, denylist = load_rules(read_json(RULES))
+    lock_config = locks.load_config()
     repository = args.repo or pin["repository"]
     with tempfile.TemporaryDirectory() as scratch:
         cache = Path(scratch) / "upstream"
@@ -293,16 +304,21 @@ def main():
             export(cache, old, component["upstreamPath"], old_dir)
             export(cache, new, component["upstreamPath"], new_dir)
             local_dir = ROOT / component["localPath"]
-            written = sync_tree(old_dir, new_dir, local_dir, rules, component["exclude"], label, report, used)
+            written = sync_tree(
+                old_dir, new_dir, local_dir, rules, component["exclude"], label, report,
+                lock_config["descriptionSuffix"], used,
+            )
             report.cursorisms += find_cursorisms(local_dir, label, written, denylist)
         report.stale_rules = [rule.label for rule in rules if rule.label not in used]
 
     if not report.changed() and not report.kept:
         print(f"Nothing this plugin carries changed between {old[:7]} and {new[:7]}; pin left alone.")
         return
+    settled = locks.settle(PLUGIN, lock_config)
+    report.opened, report.reserved, report.lock_problems = settled.opened, settled.closed, settled.problems
     pin["commit"] = new
     write_json(PIN, pin)
-    text = render(report, old, new, bump_version())
+    text = render(report, old, new, locks.bump_version())
     print(text)
     if args.report:
         args.report.write_text(text + "\n", encoding="utf-8")
@@ -313,6 +329,6 @@ def main():
 if __name__ == "__main__":
     try:
         main()
-    except (SyncError, subprocess.CalledProcessError) as error:
+    except (SyncError, locks.LocksError, subprocess.CalledProcessError) as error:
         detail = getattr(error, "stderr", b"")
         sys.exit(f"sync failed: {error}" + (f"\n{detail.decode()}" if detail else ""))
