@@ -1,6 +1,6 @@
 {
   "repository": "https://github.com/cursor/plugins.git",
-  "commit": "7a583913eb1b8d1a0ee76753d1a2cf072e7b54f9",
+  "commit": "a19705b938adff9da71d626b13e8c7901370f8ef",
   "components": {
     "pstack": {
       "upstreamPath": "pstack",
