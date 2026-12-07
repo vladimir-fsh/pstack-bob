@@ -96,6 +96,11 @@ mentions, through any number of skills and subagents, because an agent that an
 open skill sends to a reserved one stops and asks the user. The description of
 an open skill ends with "Use only when a playbook or the user names this skill."
 
+A mention is the skill's name as `pstack:<name>`, `**<name>**`, `` `<name>` `` or
+`/<name>`. A path to a file is none. The skills that need poteto-mode's rules
+for subagents link `../poteto-mode/SKILL.md` and say to read it, so poteto-mode
+and what it routes to stay reserved.
+
 Every other skill carries `disable-model-invocation: true`. Claude Code leaves
 such a skill out of the list the agent sees and refuses it to the Skill tool.
 The user starts it as `/pstack:<skill>`. An agent can still read its file.
@@ -111,9 +116,12 @@ plugin's `port` on every build. It exits with 2 and prints the reason when a
 person must act, such as a set that names a skill this plugin does not ship. A
 second run changes nothing.
 
-Two limits. A reserved skill that also says `user-invocable: false`, as the
-`principle-*` skills do, can be started by no one. Codex ignores the flag: it
-hides a skill only when the skill's `agents/openai.yaml` sets
+Three limits. A reserved skill that also says `user-invocable: false`, as the
+`principle-*` skills do, can be started by no one. The `SessionStart` hook
+still tells the agent to invoke `pstack:poteto-mode`: when that skill is
+reserved the call is refused and the agent works without it, so turn the hook
+off with `/pstack:setup-pstack`. Codex ignores the flag: it hides a skill only
+when the skill's `agents/openai.yaml` sets
 `policy.allow_implicit_invocation: false`, and no skill here ships that file.
 
 ## License

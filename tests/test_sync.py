@@ -136,5 +136,37 @@ class SyncTreeWithLocks(SyncCase):
         self.assertIn("no unresolved conflicts", output.getvalue())
 
 
+class PointerToAReservedSkill(SyncCase):
+    """Upstream sends readers to a section of poteto-mode by the skill's name; this plugin sends them to the file."""
+
+    UPSTREAM = "Pick each subagent's reasoning level for the job, per the Subagents section of the **poteto-mode** skill."
+
+    def setUp(self):
+        self.rules, _ = sync.load_rules(sync.read_json(sync.RULES))
+
+    def test_the_rule_turns_the_name_into_a_path_that_is_no_mention(self):
+        ours = sync.translate(self.UPSTREAM, self.rules, "skills/swarm/SKILL.md")
+        self.assertIn("](../poteto-mode/SKILL.md#subagents)", ours)
+        self.assertEqual(locks.mentioned(self.UPSTREAM, {"poteto-mode"}, "pstack:"), {"poteto-mode"})
+        self.assertEqual(locks.mentioned(ours, {"poteto-mode"}, "pstack:"), set())
+
+    def test_the_rule_leaves_files_where_that_path_would_not_resolve(self):
+        self.assertEqual(sync.translate(self.UPSTREAM, self.rules, "skills/poteto-mode/playbooks/feature.md"), self.UPSTREAM)
+
+    def test_a_sync_keeps_the_path_while_upstream_keeps_writing_the_name(self):
+        old = {"skills/swarm/SKILL.md": skill("Fan out.", f"one\n\n{self.UPSTREAM}\n\nthree")}
+        new = {"skills/swarm/SKILL.md": skill("Fan out wider.", f"one\n\n{self.UPSTREAM}\n\nthree, changed")}
+        ours = sync.translate(self.UPSTREAM, self.rules, "skills/swarm/SKILL.md")
+        local = {"skills/swarm/SKILL.md": skill("Fan out. Use only when named.", f"one\n\n{ours}\n\nthree")}
+        scratch = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        for name, files in (("old", old), ("new", new), ("local", local)):
+            write_tree(scratch / name, files)
+        report = sync.Report()
+        sync.sync_tree(scratch / "old", scratch / "new", scratch / "local", self.rules, [], "pstack", report, SUFFIX)
+        self.assertEqual((report.conflicts, report.merged, report.updated), ([], [], ["pstack/skills/swarm/SKILL.md"]))
+        expected = skill("Fan out wider. Use only when named.", f"one\n\n{ours}\n\nthree, changed")
+        self.assertEqual((scratch / "local/skills/swarm/SKILL.md").read_text(), expected)
+
+
 if __name__ == "__main__":
     unittest.main()

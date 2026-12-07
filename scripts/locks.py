@@ -9,18 +9,21 @@ only the user can start it.
 The chain has to be complete because of what the flag does in Claude Code. A
 reserved skill is left out of the list the agent sees and the Skill tool
 refuses it, with an order not to do its work some other way. An agent sent to a
-reserved skill by an open one therefore stops and asks the user. Reading a file
-is never refused, so a link to a reference file in another skill's folder opens
-nothing.
+reserved skill by an open one therefore stops and asks the user.
 
-A mention is a skill's name written as pstack:<name>, **<name>**, `<name>`,
-/<name>, "<name> skill", or a link to its SKILL.md, which an agent may take as
-the skill to start. A name with a placeholder, such as **principle-<title>**,
-mentions every skill it fits. The text that counts is a skill's SKILL.md and its
-other Markdown files outside references/, which hold tables for other runtimes
-and lines for the user to type. A subagent under agents/ passes on what it
-mentions to whichever skill names it. The hooks are not callers: the sets
-decide, and the report says when a hook names a reserved skill.
+A mention is a skill's name written as pstack:<name>, **<name>**, `<name>` or
+/<name>. A name with a placeholder, such as **principle-<title>**, mentions
+every skill it fits. Two things are no mention. A path, such as
+[`../poteto-mode/SKILL.md`](../poteto-mode/SKILL.md#subagents), is a file to
+read, and reading is never refused: an open skill reaches a reserved skill's
+text that way without opening it. A name in plain prose is a word, as how, why
+and correct are.
+
+The text that counts is a skill's SKILL.md and its other Markdown files outside
+references/, which hold tables for other runtimes and lines for the user to
+type. A subagent under agents/ passes on what it mentions to whichever skill
+names it. The hooks are not callers: the sets decide, and the report says when a
+hook names a reserved skill.
 
 Codex ignores the flag. It hides a skill whose agents/openai.yaml sets
 policy.allow_implicit_invocation to false, a file this script does not write.
@@ -53,8 +56,6 @@ MENTION_FORMS = (
     r"\*\*({name})\*\*",
     r"`/?({name})`",
     r"(?<![\w./<-])/({name})(?![\w/-]|\.\w)",
-    r"(?<![\w`*/:.<-])({name}) skill\b",
-    r"\]\((?:\.\./)+({name})/SKILL\.md",
 )
 PLACEHOLDER = re.compile(r"<[a-z-]+>")
 REFERENCE_FOLDER = "references"

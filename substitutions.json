@@ -478,6 +478,12 @@
       "pattern": "a `/visualize` chart for numbers",
       "replacement": "a chart rendered from the data for numbers",
       "rationale": "/visualize is a Cursor command with no Claude Code equivalent"
+    },
+    {
+      "pattern": "per the Subagents section of the **poteto-mode** skill",
+      "files": "^skills/[^/]+/SKILL\\.md$",
+      "replacement": "per the Subagents section of the file [`../poteto-mode/SKILL.md`](../poteto-mode/SKILL.md#subagents), which you read and do not start as a skill",
+      "rationale": "scripts/locks.py reserves poteto-mode for the user, and the Skill tool refuses a reserved skill; a path is read as a file, which a lock does not stop, and is no mention that would open poteto-mode"
     }
   ],
   "denylist": [

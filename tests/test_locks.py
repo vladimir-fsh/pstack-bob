@@ -104,6 +104,11 @@ class Follow(Fixture):
         _, outcome = self.follow({"tdd": skill("tdd")}, {"tdd", "gone"})
         self.assertEqual(outcome.problems, ["a playbook names gone, which this plugin does not ship"])
 
+    def test_a_path_into_a_reserved_skill_leaves_it_reserved(self):
+        files = {"arena": skill("arena", "Pick the level per the file [`../mode/SKILL.md`](../mode/SKILL.md#subagents)."), "mode": skill("mode")}
+        _, outcome = self.follow(files, {"arena"})
+        self.assertEqual((outcome.startable, outcome.reserved), ({"arena"}, {"mode"}))
+
     def test_a_subagent_passes_on_what_it_mentions(self):
         files = {
             "no-comments": skill("no-comments", 'Spawn `Agent` with `subagent_type: "pstack:sicko"`.'),
@@ -147,9 +152,7 @@ class Mentioned(unittest.TestCase):
             ("Companion to `how` and `why`.", {"how", "why"}),
             ("run `/why` on it, or /how.", {"why", "how"}),
             ("Use for /arena, 'arena this'", {"arena"}),
-            ("Loads rubric from the thermo-nuclear-review skill in this plugin.", {"thermo-nuclear-review"}),
             ("the pstack [`/tdd`](../tdd/SKILL.md) skill", {"tdd"}),
-            ("see [the rules](../poteto-mode/SKILL.md#subagents)", {"poteto-mode"}),
             ("Each leaf is the **principle-<title>** skill.", {"principle-fix-root-causes", "principle-prove-it-works"}),
         ):
             self.assertEqual(self.mentioned(text), expected, text)
@@ -157,6 +160,9 @@ class Mentioned(unittest.TestCase):
     def test_what_is_only_a_word_a_path_or_a_role(self):
         for text in (
             "say what was rejected and why, and how to check",
+            "load the poteto-mode skill and follow it",
+            "per the Subagents section of the file [`../poteto-mode/SKILL.md`](../poteto-mode/SKILL.md#subagents)",
+            "run the [how](../how/SKILL.md) on it",
             "read the [platform mapping](../poteto-mode/references/codex-tools.md)",
             "a file whose path ends in `skills/poteto-mode/SKILL.md`",
             "from the `arena runners` line",
