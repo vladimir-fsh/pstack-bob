@@ -1,7 +1,8 @@
 ---
 name: principle-migrate-callers-then-delete-legacy-apis
-description: "Apply when introducing a new internal API while old callers still exist. Migrate callers and delete the old API in the same wave instead of preserving compatibility layers. Use only when a playbook or the user names this skill."
+description: "Apply when introducing a new internal API while old callers still exist. Migrate callers and delete the old API in the same wave instead of preserving compatibility layers."
 user-invocable: false
+disable-model-invocation: true
 ---
 
 # Migrate Callers Then Delete Legacy APIs

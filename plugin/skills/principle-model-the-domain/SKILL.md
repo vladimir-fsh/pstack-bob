@@ -1,7 +1,8 @@
 ---
 name: principle-model-the-domain
-description: "Apply when writing stateful logic, or when code branches a lot or repeats a shape assumption across files. Use only when a playbook or the user names this skill."
+description: "Apply when writing stateful logic, or when code branches a lot or repeats a shape assumption across files."
 user-invocable: false
+disable-model-invocation: true
 ---
 
 # Model the Domain

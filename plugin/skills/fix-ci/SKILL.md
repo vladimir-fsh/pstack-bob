@@ -1,6 +1,7 @@
 ---
 name: fix-ci
-description: Find failing PR checks, inspect logs or external check links, and apply focused fixes. Use only when a playbook or the user names this skill.
+description: Find failing PR checks, inspect logs or external check links, and apply focused fixes.
+disable-model-invocation: true
 ---
 
 # Fix CI
