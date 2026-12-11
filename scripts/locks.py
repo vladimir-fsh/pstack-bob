@@ -12,7 +12,8 @@ refuses it, with an order not to do its work some other way. An agent sent to a
 reserved skill by an open one therefore stops and asks the user.
 
 A mention is a skill's name written as pstack:<name>, **<name>**, `<name>` or
-/<name>. A name with a placeholder, such as **principle-<title>**, mentions
+/<name>, and a principle's as **<title>** principle, the way pstack sends an
+agent to principle-<title>. A name with a placeholder, such as **principle-<title>**, mentions
 every skill it fits. Two things are no mention. A path, such as
 [`../poteto-mode/SKILL.md`](../poteto-mode/SKILL.md#subagents), is a file to
 read, and reading is never refused: an open skill reaches a reserved skill's
@@ -57,6 +58,9 @@ MENTION_FORMS = (
     r"`/?({name})`",
     r"(?<![\w./<-])/({name})(?![\w/-]|\.\w)",
 )
+# "the **prove-it-works** principle skill" sends an agent to principle-prove-it-works.
+PRINCIPLE_FORM = r"\*\*({name})\*\* principle\b"
+PRINCIPLE_PREFIX = "principle-"
 PLACEHOLDER = re.compile(r"<[a-z-]+>")
 REFERENCE_FOLDER = "references"
 
@@ -170,9 +174,9 @@ def read_plugin(plugin):
 def mentioned(text, names, prefix):
     """Return the names this text mentions in one of the forms an agent takes for a skill to run."""
     found = set()
-    forms = (re.escape(prefix) + "({name})", *MENTION_FORMS)
-    for form in forms:
-        for written in re.findall(form.format(name=NAME), text):
+    forms = [(re.escape(prefix) + "({name})", ""), *((form, "") for form in MENTION_FORMS), (PRINCIPLE_FORM, PRINCIPLE_PREFIX)]
+    for form, name_prefix in forms:
+        for written in (name_prefix + match for match in re.findall(form.format(name=NAME), text)):
             if written in names:
                 found.add(written)
             elif PLACEHOLDER.search(written) and PLACEHOLDER.sub("", written).strip("-"):

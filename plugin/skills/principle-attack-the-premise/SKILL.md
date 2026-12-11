@@ -1,8 +1,7 @@
 ---
 name: principle-attack-the-premise
-description: "Apply when two or more fixes that share one premise have failed the same gate. Write the premise down and test it directly before you write another fix that assumes it."
+description: "Apply when two or more fixes that share one premise have failed the same gate. Write the premise down and test it directly before you write another fix that assumes it. Use only when a playbook or the user names this skill."
 user-invocable: false
-disable-model-invocation: true
 ---
 
 # Attack the Premise

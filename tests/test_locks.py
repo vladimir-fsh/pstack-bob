@@ -154,6 +154,7 @@ class Mentioned(unittest.TestCase):
             ("Use for /arena, 'arena this'", {"arena"}),
             ("the pstack [`/tdd`](../tdd/SKILL.md) skill", {"tdd"}),
             ("Each leaf is the **principle-<title>** skill.", {"principle-fix-root-causes", "principle-prove-it-works"}),
+            ("per the **prove-it-works** principle skill.", {"principle-prove-it-works"}),
         ):
             self.assertEqual(self.mentioned(text), expected, text)
 
@@ -169,6 +170,7 @@ class Mentioned(unittest.TestCase):
             "the **Arena** playbook, not `arena-judge`",
             "write `pstack:<skill>` or `<name>`",
             "see playbooks/tdd.md and src/how/index.ts",
+            "the **prove-it-works** principles, or a principle-wise **Arena**",
         ):
             self.assertEqual(self.mentioned(text), set(), text)
 
