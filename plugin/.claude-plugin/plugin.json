@@ -1,8 +1,8 @@
 {
   "name": "pstack",
   "displayName": "pstack (Claude Code port)",
-  "version": "1.1.5",
-  "description": "If you want to go fast, go deep first. pstack helps you write less, but higher quality code. rigorous agent workflows you can parallelize with confidence. Ported from cursor/plugins/pstack to Claude Code. Original pstack by Lauren Tan (poteto). Started from michael-denyer/pstack-claude 0.9.146 and synced with cursor/plugins. External seats: panels can run the other vendor's model through Codex CLI or Claude Code CLI.",
+  "version": "1.1.6",
+  "description": "If you want to go fast, go deep first. pstack helps you write less, but higher quality code. rigorous agent workflows you can parallelize with confidence. Ported from cursor/plugins/pstack to Claude Code. Original pstack by Lauren Tan (poteto). Started from michael-denyer/pstack-claude 0.9.146 and synced with cursor/plugins. Panels can run external reviewers through Codex CLI, Claude Code CLI, and Cursor CLI.",
   "author": {
     "name": "Michael Denyer",
     "url": "https://github.com/michael-denyer"

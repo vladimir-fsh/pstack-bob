@@ -4,6 +4,7 @@ An **external seat** is a panel entry that runs on another vendor's CLI in place
 
 - `codex:<model>` runs GPT through Codex CLI.
 - `claude:<model>` runs Claude through Claude Code CLI.
+- `cursor:gemini-4-neon-high` runs Gemini 4 Neon High through Cursor CLI for `interrogate reviewers` only. Its model ID fixes the effort.
 
 When the prefix names the host you are running on, the entry is a native seat: drop the prefix and dispatch it as usual. So `codex:sol` is external on Claude Code and native on Codex, and `claude:opus` is the reverse.
 
@@ -74,6 +75,20 @@ cd "$dir" && claude --safe-mode -p --model "$model" --effort <level> \
 The CLI needs the network. Inside Codex's sandbox the run fails with `Can't reach the API server`. Run this one command with escalated permissions. When the host cannot escalate, drop the seat and tell the user that `network_access = true` under `[sandbox_workspace_write]` in `~/.codex/config.toml` lets the seat run inside the sandbox.
 
 `result` is JSON: the reply is in `result`, an error shows in `is_error` or `subtype`, and `modelUsage` names the model that ran. A model outside the one you requested is a failed seat.
+
+## Cursor CLI seat
+
+Use this seat only for Interrogate on Claude Code and Codex. Check that `agent models` lists the exact ID `gemini-4-neon-high`. If Cursor CLI is missing, signed out, or lacks this model, report the unavailable reviewer and continue with the other seats.
+
+Set `dir` to the reviewer's isolated worktree. Keep the sandbox enabled and pass the full ID regardless of the session effort.
+
+```bash
+agent --print --workspace "$dir" --model gemini-4-neon-high \
+  --sandbox enabled --auto-review --output-format stream-json \
+  "$(cat "$brief")" > "$events" 2> "$log"
+```
+
+Check the system init event for Gemini 4 Neon High. A different model or effort fails the seat. Copy only the `result` string from the final successful `type: result` event to `$result`. Missing output, an error event, or a nonzero exit fails the seat.
 
 ## Lifecycle
 

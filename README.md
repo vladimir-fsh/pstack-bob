@@ -1,9 +1,9 @@
 # pstack-bob
 
 [pstack](https://github.com/cursor/plugins/tree/main/pstack) for Claude Code and
-Codex, where a review panel can include the other vendor's model. From Claude
-Code, GPT runs through Codex CLI. From Codex, Claude runs through Claude Code
-CLI.
+Codex, with independent reviewers. Claude Code runs GPT through Codex CLI, and
+Codex runs Claude through Claude Code CLI. Both hosts run Gemini 4 Neon High
+through Cursor CLI for Interrogate.
 
 `plugin/` started as [michael-denyer/pstack-claude](https://github.com/michael-denyer/pstack-claude)
 at commit `b1b9f18`, which had already translated pstack for both hosts. From
@@ -11,15 +11,15 @@ there this repository merges Cursor's upstream itself.
 
 ## What it adds
 
-An **external seat** is a panel entry written `codex:<model>` or
-`claude:<model>`. It runs as a background CLI process in place of a native
+An **external seat** is a panel entry written `codex:<model>`,
+`claude:<model>`, or `cursor:gemini-4-neon-high`. It runs as a background CLI process in place of a native
 subagent, read-only or inside its own worktree.
 
 | Role | Default from Claude Code |
 | --- | --- |
 | `arena runners` | `opus`, `fable`, `codex:sol`, `codex:astra` |
 | `arena cross-judge pool` | `codex:astra`, `codex:sol`, `fable`, `opus` |
-| `interrogate reviewers` | `opus`, `fable`, `codex:sol`, `codex:astra` |
+| `interrogate reviewers` | `opus`, `fable`, `codex:sol`, `codex:astra`, `cursor:gemini-4-neon-high` |
 | `thermos reviewers` | `opus` |
 
 From Codex the same defaults run Astra and Sol natively and add `claude:opus`
@@ -50,8 +50,10 @@ Enable one pstack build per host, since they share skill names. In Codex, trust
 the plugin's hook through `/hooks`. Start a new session, then run
 `setup-pstack`.
 
-External seats need the other CLI logged in: `codex login` for Claude Code,
-`claude auth login` for Codex.
+Sign in with `codex login` for GPT in Claude Code and `claude auth login` for
+Claude in Codex. For Neon, run `agent login` and check that `agent models` lists
+`gemini-4-neon-high`. If you already have a model sheet, append
+`cursor:gemini-4-neon-high` to its `interrogate reviewers` line to opt in.
 
 ## How it stays current
 
