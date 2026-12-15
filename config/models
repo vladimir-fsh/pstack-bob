@@ -16,4 +16,4 @@ arena runners: gpt-6-astra, claude-opus-5-5-high
 arena cross-judge pool: claude-opus-5-5-high, gpt-6-astra
 swarm workers: gpt-6.1-sol
 architect runners: gpt-6-astra, claude-opus-5-5-high
-interrogate reviewers: gpt-6-astra, claude-opus-5-5-high
+interrogate reviewers: gpt-6-astra, claude-opus-5-5-high, gemini-4-neon-high

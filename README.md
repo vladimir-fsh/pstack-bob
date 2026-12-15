@@ -1,8 +1,8 @@
 # pstack-bob
 
-[pstack](https://github.com/cursor/plugins/tree/main/pstack) workflows for Codex and Claude Code, with independent Codex, Claude, and Grok review seats. The original playbooks stay upstream; a small adapter maps tools, model routing, and configuration to the current host.
+[pstack](https://github.com/cursor/plugins/tree/main/pstack) workflows for Codex and Claude Code, with independent Codex, Claude, and Gemini review seats. The original playbooks stay upstream; a small adapter maps tools, model routing, and configuration to the current host.
 
-Codex can call Claude Code, Claude Code can call Codex, and either can call Grok through Cursor CLI. Review reports identify each seat, failed calls, disagreements, and reproduced findings. Repeating one model does not count as different model families.
+Codex can call Claude Code, Claude Code can call Codex, and either can call Gemini through Cursor CLI. Review reports identify each seat, failed calls, disagreements, and reproduced findings. Repeating one model does not count as different model families.
 
 ## Install
 
@@ -30,7 +30,7 @@ Authenticate the CLIs needed by your panel: `codex`, `claude`, and Cursor's `age
 - A project's `.pstack-bob/models` overrides matching roles for that project. `/setup-pstack` writes there; commit it with the project.
 - No model preferences live in a home-directory config or a plugin cache.
 
-The default review/design panel pins GPT-6 Astra, Claude Opus 5.5, and Grok 4.7. Models and effort are passed explicitly; session-default aliases are opt-in. Other role defaults remain upstream. Model changes use detected IDs and preserve the selected family; a failed external seat is not silently replaced by the coordinator.
+The default design panel uses GPT-6 Astra and Claude Opus 5.5. Interrogate adds Gemini 4 Neon High (`gemini-4-neon-high`) through Cursor CLI. Models and effort are passed explicitly; session-default aliases are opt-in. Other role defaults remain upstream. Model changes use detected IDs and preserve the selected family; a failed external seat is not silently replaced by the coordinator.
 
 ## Source and generated files
 
