@@ -55,6 +55,11 @@ Claude in Codex. For Neon, run `agent login` and check that `agent models` lists
 `gemini-4-neon-high`. If you already have a model sheet, append
 `cursor:gemini-4-neon-high` to its `interrogate reviewers` line to opt in.
 
+Gemini reviews use Python 3 on macOS or Linux. Cursor streams partial events
+while it works. The [runner](plugin/scripts/gemini_review.py) stops after five
+minutes without activity. An active review can run longer. See the
+[Cursor CLI options](plugin/skills/poteto-mode/references/external-seats.md#cursor-cli-seat).
+
 ## How it stays current
 
 | Path | Purpose |

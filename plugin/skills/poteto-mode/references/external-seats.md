@@ -80,15 +80,18 @@ The CLI needs the network. Inside Codex's sandbox the run fails with `Can't reac
 
 Use this seat only for Interrogate on Claude Code and Codex. Check that `agent models` lists the exact ID `gemini-4-neon-high`. If Cursor CLI is missing, signed out, or lacks this model, report the unavailable reviewer and continue with the other seats.
 
-Set `dir` to the reviewer's isolated worktree. Keep the sandbox enabled and pass the full ID regardless of the session effort.
+Set `plugin` to the installed plugin root and `dir` to the isolated review workspace. Run the [Gemini reviewer](../../../scripts/gemini_review.py) with Python 3 on macOS or Linux. Use a fresh result path for each attempt.
 
 ```bash
-agent --print --workspace "$dir" --model gemini-4-neon-high \
-  --sandbox enabled --auto-review --output-format stream-json \
-  "$(cat "$brief")" > "$events" 2> "$log"
+python3 "$plugin/scripts/gemini_review.py" --workspace "$dir" --brief "$brief" \
+  --result "$result" > "$events" 2> "$log"
 ```
 
-Check the system init event for Gemini 4 Neon High. A different model or effort fails the seat. Copy only the `result` string from the final successful `type: result` event to `$result`. Missing output, an error event, or a nonzero exit fails the seat.
+The default is read-only. For authorized reproductions that need writes, add `--worktree` to use Cursor's sandbox and auto-review in the isolated worktree. Add `--trust` only for a workspace you created and inspected.
+
+Cursor streams partial output to the private JSONL event log. Poll for progress without imposing a total runtime limit. Each model or tool event resets the five-minute idle timer, including partial responses. Silence from the final report file is normal. Exit 124 means no activity for the idle period. Use `--idle-seconds N` to change it.
+
+The runner checks the model and effort and writes only the final successful reply to `$result` after Cursor exits cleanly. Keep raw events private. Use the result for the review and the log for failures.
 
 ## Lifecycle
 
