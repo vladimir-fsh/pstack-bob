@@ -4,7 +4,7 @@ An **external seat** is a panel entry that runs on another vendor's CLI in place
 
 - `codex:<model>` runs GPT through Codex CLI.
 - `claude:<model>` runs Claude through Claude Code CLI.
-- `cursor:gemini-4-neon-high` runs Gemini 4 Neon High through Cursor CLI for `interrogate reviewers` only. Its model ID fixes the effort.
+- `grok:gemini-4-neon @high` runs Gemini 4 Neon High through Grok Build CLI for `interrogate reviewers` only. Keep the effort fixed at `@high`.
 
 When the prefix names the host you are running on, the entry is a native seat: drop the prefix and dispatch it as usual. So `codex:sol` is external on Claude Code and native on Codex, and `claude:opus` is the reverse.
 
@@ -76,9 +76,9 @@ The CLI needs the network. Inside Codex's sandbox the run fails with `Can't reac
 
 `result` is JSON: the reply is in `result`, an error shows in `is_error` or `subtype`, and `modelUsage` names the model that ran. A model outside the one you requested is a failed seat.
 
-## Cursor CLI seat
+## Grok Build CLI seat
 
-Use this seat only for Interrogate on Claude Code and Codex. Check that `agent models` lists the exact ID `gemini-4-neon-high`. If Cursor CLI is missing, signed out, or lacks this model, report the unavailable reviewer and continue with the other seats.
+Use this seat only for Interrogate on Claude Code and Codex. Check sign-in with `grok whoami` and confirm that `grok models` lists the exact ID `gemini-4-neon`. If Grok Build CLI is missing, signed out, or lacks this model, report the unavailable reviewer and continue with the other seats.
 
 Set `plugin` to the installed plugin root and `dir` to the isolated review workspace. Run the [Gemini reviewer](../../../scripts/gemini_review.py) with Python 3 on macOS or Linux. Use a fresh result path for each attempt.
 
@@ -87,11 +87,11 @@ python3 "$plugin/scripts/gemini_review.py" --workspace "$dir" --brief "$brief" \
   --result "$result" > "$events" 2> "$log"
 ```
 
-The default is read-only. For authorized reproductions that need writes, add `--worktree` to use Cursor's sandbox and auto-review in the isolated worktree. Add `--trust` only for a workspace you created and inspected.
+The runner limits built-in tools to Read, Glob and Grep by default. For authorized reproductions that need writes, add `--worktree` to use Grok's sandbox and auto-review in the isolated worktree.
 
-Cursor streams partial output to the private JSONL event log. Poll for progress without imposing a total runtime limit. Each model or tool event resets the five-minute idle timer, including partial responses. Silence from the final report file is normal. Exit 124 means no activity for the idle period. Use `--idle-seconds N` to change it.
+Grok streams partial output to the private JSONL event log. Poll for progress without imposing a total runtime limit. Each model or tool event resets the five-minute idle timer, including partial responses. Silence from the final report file is normal. Exit 124 means no activity for the idle period. Use `--idle-seconds N` to change it.
 
-The runner checks the model and effort and writes only the final successful reply to `$result` after Cursor exits cleanly. Keep raw events private. Use the result for the review and the log for failures.
+The runner requests `--reasoning-effort high` and checks the model ID in the init event. Grok omits effort from that event. The runner writes only the final successful reply to `$result` after Grok exits cleanly. Keep raw events private. Use the result for the review and the log for failures.
 
 ## Lifecycle
 

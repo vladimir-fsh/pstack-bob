@@ -21,7 +21,7 @@ The scope is what the user names. Otherwise it is the branch diff from its merge
 
 ## Fan out
 
-Run Phase A steps 3 and 4 and Phase B of the **arena** skill, with four changes. Read the `interrogate reviewers` line in place of `arena runners`. Copy the scope's uncommitted changes into each worktree. Spawn native adversaries as `general-purpose`. Run `cursor:gemini-4-neon-high` through the [Cursor CLI](../poteto-mode/references/external-seats.md#cursor-cli-seat) in its own worktree. Keep the effort in the model ID fixed at High. In place of the arena task and rationale, give each adversary the scope, the intent, and this brief:
+Run Phase A steps 3 and 4 and Phase B of the **arena** skill, with four changes. Read the `interrogate reviewers` line in place of `arena runners`. Copy the scope's uncommitted changes into each worktree. Spawn native adversaries as `general-purpose`. Run `grok:gemini-4-neon @high` through the [Grok Build CLI](../poteto-mode/references/external-seats.md#grok-build-cli-seat) in its own worktree. Keep the effort fixed at `@high`. In place of the arena task and rationale, give each adversary the scope, the intent, and this brief:
 
 > Break this change. Prove each finding with a run against the real code, such as a failing test, a repro script, or command output that shows the wrong behavior. For a design or plan, run a prototype or probe the current tree. Keep repros in your own worktree. Report each finding with a title, the exact command, the output it printed, and the output the intent requires. Leave out anything you did not run. That covers style, naming, structure, and risks that need a future change to matter. No findings is a valid result.
 
@@ -41,7 +41,7 @@ Skip arena Phases C, D, and E. Adversaries find different failures, so the verdi
 
 Role defaults. A matching role line in the `pstack-models.md` override sheet overrides each at runtime; `/setup-pstack` writes it and lists its path per runtime.
 
-- interrogate reviewers: `opus`, `fable`, `codex:sol`, `codex:astra`, `cursor:gemini-4-neon-high`
+- interrogate reviewers: `opus`, `fable`, `codex:sol`, `codex:astra`, `grok:gemini-4-neon @high`
 
 ## Reasoning effort
 

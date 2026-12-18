@@ -29,7 +29,7 @@ with `<config>` written as the resolved path, so the file is loaded as context f
 
 ### 1. Detect available models
 
-Enumerate the model names the `Agent` tool's `model` parameter accepts in this session. That is the dependable source. On Claude Code they are the family names listed in [Models](#models) below, each running that family's current model, and a full model ID is rejected. The default panel is listed there too. The panel is chosen for cross-family diversity. Ask the user to confirm or paste any additional slugs they want available. Never write a real slug you have not confirmed is available. Then detect external seats: run the check and the model listing in [external seats](../poteto-mode/references/external-seats.md) for the other vendor's CLI, and offer each model that passes as `codex:<model>` or `claude:<model>` for the panel roles only (arena runners, arena cross-judge pool, interrogate reviewers, thermos reviewers). On Claude Code and Codex, also check Cursor CLI as described there. Offer `cursor:gemini-4-neon-high` only for `interrogate reviewers` when listed. Omit it when unavailable. The aliases `inherit-parent` and `auto` are always valid even though they are not detected slugs. Both mean the role runs on the parent session's model, which the `Agent` call expresses by omitting `model`.
+Enumerate the model names the `Agent` tool's `model` parameter accepts in this session. That is the dependable source. On Claude Code they are the family names listed in [Models](#models) below, each running that family's current model, and a full model ID is rejected. The default panel is listed there too. The panel is chosen for cross-family diversity. Ask the user to confirm or paste any additional slugs they want available. Never write a real slug you have not confirmed is available. Then detect external seats: run the check and the model listing in [external seats](../poteto-mode/references/external-seats.md) for the other vendor's CLI, and offer each model that passes as `codex:<model>` or `claude:<model>` for the panel roles only (arena runners, arena cross-judge pool, interrogate reviewers, thermos reviewers). On Claude Code and Codex, also check Grok Build CLI as described there. Offer `grok:gemini-4-neon @high` only for `interrogate reviewers` when `grok models` lists `gemini-4-neon`. Omit it when unavailable. The aliases `inherit-parent` and `auto` are always valid even though they are not detected slugs. Both mean the role runs on the parent session's model, which the `Agent` call expresses by omitting `model`.
 
 ### 2. Load current state
 
@@ -69,7 +69,7 @@ strongest judgment: fable
 arena runners: opus, fable, codex:sol, codex:astra
 arena cross-judge pool: codex:astra, codex:sol, fable, opus
 swarm workers: opus
-interrogate reviewers: opus, fable, codex:sol, codex:astra, cursor:gemini-4-neon-high
+interrogate reviewers: opus, fable, codex:sol, codex:astra, grok:gemini-4-neon @high
 thermos reviewers: opus
 no-comments reviewer: opus
 
@@ -97,7 +97,7 @@ Check whether the project already has a formal verification skill (a project ski
 
 - Available Claude models: `opus`, `fable`, `sonnet`, `haiku`
 - Default panel: `opus`, `fable`, `codex:sol`, `codex:astra`
-- Interrogate also uses `cursor:gemini-4-neon-high` when available. High is part of the ID. Leave off the `@<level>` suffix and ignore the session effort for this reviewer.
+- Interrogate also uses `grok:gemini-4-neon @high` when available. Keep the `@high` suffix regardless of the session effort.
 - Reasoning effort levels: `low`, `medium`, `high`, `xhigh`, `max`
 - Default reasoning effort: `session`
 - Single-role default: `opus`

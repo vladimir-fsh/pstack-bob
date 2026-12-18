@@ -3,7 +3,7 @@
 [pstack](https://github.com/cursor/plugins/tree/main/pstack) for Claude Code and
 Codex, with independent reviewers. Claude Code runs GPT through Codex CLI, and
 Codex runs Claude through Claude Code CLI. Both hosts run Gemini 4 Neon High
-through Cursor CLI for Interrogate.
+through Grok Build CLI for Interrogate.
 
 `plugin/` started as [michael-denyer/pstack-claude](https://github.com/michael-denyer/pstack-claude)
 at commit `b1b9f18`, which had already translated pstack for both hosts. From
@@ -12,14 +12,14 @@ there this repository merges Cursor's upstream itself.
 ## What it adds
 
 An **external seat** is a panel entry written `codex:<model>`,
-`claude:<model>`, or `cursor:gemini-4-neon-high`. It runs as a background CLI process in place of a native
+`claude:<model>`, or `grok:gemini-4-neon @high`. It runs as a background CLI process in place of a native
 subagent, read-only or inside its own worktree.
 
 | Role | Default from Claude Code |
 | --- | --- |
 | `arena runners` | `opus`, `fable`, `codex:sol`, `codex:astra` |
 | `arena cross-judge pool` | `codex:astra`, `codex:sol`, `fable`, `opus` |
-| `interrogate reviewers` | `opus`, `fable`, `codex:sol`, `codex:astra`, `cursor:gemini-4-neon-high` |
+| `interrogate reviewers` | `opus`, `fable`, `codex:sol`, `codex:astra`, `grok:gemini-4-neon @high` |
 | `thermos reviewers` | `opus` |
 
 From Codex the same defaults run Astra and Sol natively and add `claude:opus`
@@ -51,14 +51,14 @@ the plugin's hook through `/hooks`. Start a new session, then run
 `setup-pstack`.
 
 Sign in with `codex login` for GPT in Claude Code and `claude auth login` for
-Claude in Codex. For Neon, run `agent login` and check that `agent models` lists
-`gemini-4-neon-high`. If you already have a model sheet, append
-`cursor:gemini-4-neon-high` to its `interrogate reviewers` line to opt in.
+Claude in Codex. For Neon, run `grok login` and check that `grok models` lists
+`gemini-4-neon`. If you already have a model sheet, append
+`grok:gemini-4-neon @high` to its `interrogate reviewers` line to opt in.
 
-Gemini reviews use Python 3 on macOS or Linux. Cursor streams partial events
+Gemini reviews use Python 3 on macOS or Linux. Grok streams partial events
 while it works. The [runner](plugin/scripts/gemini_review.py) stops after five
 minutes without activity. An active review can run longer. See the
-[Cursor CLI options](plugin/skills/poteto-mode/references/external-seats.md#cursor-cli-seat).
+[Grok Build CLI options](plugin/skills/poteto-mode/references/external-seats.md#grok-build-cli-seat).
 
 ## How it stays current
 
